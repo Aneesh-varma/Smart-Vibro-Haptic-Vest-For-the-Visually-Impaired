@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Vibro-Haptic Vest — Interactive Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1218;
+    --bg3: #141820;
+    --bg4: #1a2030;
+    --border: rgba(100,140,255,0.12);
+    --border2: rgba(100,140,255,0.22);
+    --accent: #4d8fff;
+    --accent2: #00e5b0;
+    --accent3: #ff6b4a;
+    --accent4: #ffc94a;
+    --text: #e8edf8;
+    --text2: #8a9ab8;
+    --text3: #4a5878;
+    --danger: #ff4a4a;
+    --warn: #ff9a2a;
+    --ok: #00c87a;
+    --purple: #a06bff;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position: relative;
+    padding: 60px 40px 50px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .header-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(77,143,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,143,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .header-glow {
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(77,143,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-content { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(77,143,255,0.1);
+    border: 1px solid rgba(77,143,255,0.3);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:0.4;transform:scale(0.7)}
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--accent); }
+  .header-sub {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 640px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .header-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hstat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hstat-val {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+  .hstat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+  }
+
+  /* ---- MAIN LAYOUT ---- */
+  main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  /* ---- CONTROLS BAR ---- */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  select, .btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a9ab8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  select:focus, select:hover { border-color: var(--accent); }
+  .btn { font-weight: 500; letter-spacing: 0.01em; }
+  .btn:hover { background: var(--bg4); border-color: var(--accent); color: var(--accent); }
+  .btn-run { background: rgba(77,143,255,0.15); border-color: rgba(77,143,255,0.4); color: var(--accent); }
+  .btn-run:hover { background: rgba(77,143,255,0.25); }
+  .btn-danger { background: rgba(255,74,74,0.12); border-color: rgba(255,74,74,0.3); color: var(--danger); }
+  .btn-danger:hover { background: rgba(255,74,74,0.22); }
+  .btn-warn { background: rgba(255,154,42,0.12); border-color: rgba(255,154,42,0.3); color: var(--warn); }
+  .btn-warn:hover { background: rgba(255,154,42,0.22); }
+  .dist-display {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .dist-display strong { color: var(--accent2); font-size: 15px; }
+
+  /* ---- SIM GRID ---- */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:800px){ .sim-grid{ grid-template-columns:1fr; } }
+
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(135deg, rgba(77,143,255,0.03) 0%, transparent 60%);
+    pointer-events:none;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .panel-chip {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(77,143,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(77,143,255,0.2);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+  #env { cursor: crosshair; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .leg {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text2);
+    font-family: var(--font-mono);
+  }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink:0; }
+
+  /* ---- DATA ROW ---- */
+  .data-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .stat-card.active::after { transform: scaleX(1); }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    transition: color 0.3s;
+  }
+
+  /* ---- BOTTOM PANELS ---- */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:900px){ .bottom-grid{ grid-template-columns:1fr; } }
+
+  .sensor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  .sensor-table th {
+    text-align: left;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+  }
+  .sensor-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(100,140,255,0.06);
+    color: var(--text2);
+    transition: background 0.2s;
+  }
+  .sensor-table tr:hover td { background: rgba(77,143,255,0.04); }
+  .sensor-table td.active { color: var(--accent); }
+  .sensor-table td.danger { color: var(--danger); font-weight: 500; }
+  .sensor-table td.warn { color: var(--warn); }
+  .sensor-table td.ok { color: var(--ok); }
+
+  /* MCU panel */
+  .mcu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .mcu-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .mcu-item-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 6px;
+    background: var(--bg4);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.35s ease, background 0.35s;
+  }
+  .bar-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .pips-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .pip {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--text3);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .pip.on {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: rgba(255,74,74,0.15);
+    transform: scale(1.15);
+    box-shadow: 0 0 10px rgba(255,74,74,0.3);
+  }
+  .pip.on.med {
+    border-color: var(--warn);
+    color: var(--warn);
+    background: rgba(255,154,42,0.15);
+    box-shadow: 0 0 10px rgba(255,154,42,0.3);
+  }
+  .pip.on.low {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(77,143,255,0.15);
+    box-shadow: 0 0 8px rgba(77,143,255,0.25);
+  }
+  .intensity-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+    transition: all 0.3s;
+  }
+
+  /* ---- LOG ---- */
+  .log-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    height: 160px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .log-box::-webkit-scrollbar { width: 4px; }
+  .log-box::-webkit-scrollbar-track { background: transparent; }
+  .log-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  .log-line { padding: 3px 0; border-bottom: 1px solid rgba(100,140,255,0.05); color: var(--text3); }
+  .log-line .ts { color: var(--text3); margin-right: 8px; }
+  .log-line .msg { }
+  .log-line.ok .msg { color: var(--ok); }
+  .log-line.warn .msg { color: var(--warn); }
+  .log-line.alert .msg { color: var(--danger); }
+  .log-line.info .msg { color: var(--accent); }
+
+  /* ---- GUIDANCE ---- */
+  .guidance-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .guidance-panel::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent2);
+    border-radius: 2px 0 0 2px;
+  }
+  .guidance-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .guidance-text {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.75;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  footer strong { color: var(--text2); }
+
+  /* ---- SCROLLBAR ---- */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeInUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .panel, .stat-card, .guidance-panel {
+    animation: fadeInUp 0.5s ease both;
+  }
+  .panel:nth-child(2) { animation-delay: 0.08s; }
+  .stat-card:nth-child(2) { animation-delay: 0.06s; }
+  .stat-card:nth-child(3) { animation-delay: 0.12s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-grid"></div>
+  <div class="header-glow"></div>
+  <div class="header-content">
+    <div class="badge"><span class="badge-dot"></span>Interactive Simulation — v1.0</div>
+    <h1>Smart Vibro-<span>Haptic</span><br>Vest System</h1>
+    <p class="header-sub">A wearable assistive device for visually impaired individuals. Real-time obstacle detection via ultrasonic + LiDAR sensors, translated into directional vibration feedback through the ESP32 microcontroller.</p>
+    <div class="header-stats">
+      <div class="hstat"><div class="hstat-val">6</div><div class="hstat-label">Ultrasonic sensors</div></div>
+      <div class="hstat"><div class="hstat-val">1</div><div class="hstat-label">LiDAR module</div></div>
+      <div class="hstat"><div class="hstat-val">6</div><div class="hstat-label">ERM vibration motors</div></div>
+      <div class="hstat"><div class="hstat-val">360°</div><div class="hstat-label">Detection coverage</div></div>
+      <div class="hstat"><div class="hstat-val">0.2m</div><div class="hstat-label">Min. detect distance</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- CONTROLS -->
+  <div class="controls-bar">
+    <span class="ctrl-label">Scenario:</span>
+    <select id="scenario">
+      <option value="none">Manual — click the map</option>
+      <option value="corridor">Narrow corridor</option>
+      <option value="approach">Head-on approach</option>
+      <option value="approach_close">Close approach (danger)</option>
+      <option value="leftwall">Left wall</option>
+      <option value="rightwall">Right wall</option>
+      <option value="multiobj">Multiple objects</option>
+      <option value="overhead">Overhead hazard (LiDAR)</option>
+    </select>
+    <button class="btn btn-run" id="btn-run">Run scenario</button>
+    <button class="btn" id="btn-clear">Clear</button>
+    <button class="btn btn-warn" id="btn-batt">Low battery test</button>
+    <div class="dist-display">Nearest: <strong id="dist-lbl">— m</strong></div>
+  </div>
+
+  <!-- CANVASES -->
+  <div class="sim-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Vest — hardware layout (front view)</span>
+        <span class="panel-chip">ESP32 + sensors + ERM</span>
+      </div>
+      <canvas id="vest" width="480" height="520"></canvas>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:#4d8fff"></div>Ultrasonic (US1–US6)</div>
+        <div class="leg"><div class="leg-dot" style="background:#00e5b0"></div>LiDAR</div>
+        <div class="leg"><div class="leg-dot" style="background:#ff4a4a"></div>ERM active</div>
+        <div class="leg"><div class="leg-dot" style="background:#854F0B"></div>ERM idle</div>
+        <div class="leg"><div class="leg-dot" style="background:#a06bff"></div>ESP32 MCU</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Environment map — top-down (click to place obstacle)</span>
+        <span class="panel-chip" id="env-status">Scanning…</span>
+      </div>
+      <canvas id="env" width="480" height="520"></canvas>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:#4d8fff"></div>US cone</div>
+        <div class="leg"><div class="leg-dot" style="background:#00e5b0"></div>LiDAR cone</div>
+        <div class="leg"><div class="leg-dot" style="background:#ff6b4a"></div>Obstacle</div>
+        <div class="leg"><div class="leg-dot" style="background:#a06bff"></div>User</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="data-row">
+    <div class="stat-card" id="card-dist">
+      <div class="stat-label">Nearest obstacle</div>
+      <div class="stat-val" id="nearest-val">— m</div>
+    </div>
+    <div class="stat-card" id="card-dir">
+      <div class="stat-label">Direction</div>
+      <div class="stat-val" id="dir-val" style="font-size:17px">—</div>
+    </div>
+    <div class="stat-card" id="card-alert">
+      <div class="stat-label">Alert level</div>
+      <div class="stat-val" id="alert-val">—</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM PANELS -->
+  <div class="bottom-grid">
+    <!-- Sensor table -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Sensor readings — real-time</span>
+        <span class="panel-chip">7 sensors active</span>
+      </div>
+      <table class="sensor-table">
+        <thead><tr><th>ID</th><th>Zone</th><th>Type</th><th>Distance</th><th>Status</th></tr></thead>
+        <tbody id="sens-body"></tbody>
+      </table>
+    </div>
+
+    <!-- MCU / Processing -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">ESP32 — processing state</span>
+        <span class="panel-chip">Real-time</span>
+      </div>
+      <div class="mcu-grid">
+        <div class="mcu-item">
+          <div class="mcu-item-label">PWM duty cycle</div>
+          <div class="bar-track"><div class="bar-fill" id="pwm-bar" style="width:0%;background:#4d8fff"></div></div>
+          <div class="bar-label" id="pwm-lbl">0%</div>
+        </div>
+        <div class="mcu-item">
+          <div class="mcu-item-label">Battery level</div>
+          <div class="bar-track"><div class="bar-fill" id="batt-bar" style="width:85%;background:#00c87a"></div></div>
+          <div class="bar-label" id="batt-lbl">85%</div>
+        </div>
+      </div>
+      <div class="mcu-item" style="margin-bottom:12px">
+        <div class="mcu-item-label" style="margin-bottom:8px">Active ERM motors</div>
+        <div class="pips-row" id="pips"></div>
+      </div>
+      <div class="mcu-item">
+        <div class="mcu-item-label" style="margin-bottom:6px">Haptic intensity</div>
+        <span class="intensity-badge" id="intensity-badge" style="background:rgba(100,140,255,0.08);border-color:rgba(100,140,255,0.2);color:#4a5878">— none —</span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="panel-title" style="margin-bottom:8px">System log — ESP32 serial</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDANCE -->
+  <div class="guidance-panel">
+    <div class="guidance-title">User guidance — how the vest helps the visually impaired</div>
+    <div class="guidance-text" id="guidance-text">
+      System idle. No obstacles detected. The vest continuously scans 360° using 6 ultrasonic sensors (0.2–3 m range) and 1 LiDAR module for head-level detection. When an obstacle is detected, the vibration motor in that body zone activates — intensity increases proportionally as the user approaches the object, providing an intuitive haptic map of the surroundings without requiring vision or audio.
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div>Smart Vibro-Haptic Vest — <strong>Software Simulation</strong></div>
+  <div>ESP32 · 6× Ultrasonic · LiDAR · 6× ERM · Li-ion</div>
+  <div>Click the environment map to place obstacles · Drag to move</div>
+</footer>
+
+<script>
+const vestCanvas = document.getElementById('vest');
+const envCanvas  = document.getElementById('env');
+const vc = vestCanvas.getContext('2d');
+const ec = envCanvas.getContext('2d');
+const VW = 480, VH = 520, EW = 480, EH = 520;
+
+const SENSORS = [
+  {id:'US1', label:'US1', zone:'Front-left',   type:'Ultrasonic', vx:138, vy:108, angle:-45, color:'#4d8fff'},
+  {id:'US2', label:'US2', zone:'Front-center', type:'Ultrasonic', vx:240, vy:88,  angle:0,   color:'#4d8fff'},
+  {id:'US3', label:'US3', zone:'Front-right',  type:'Ultrasonic', vx:342, vy:108, angle:45,  color:'#4d8fff'},
+  {id:'US4', label:'US4', zone:'Left side',    type:'Ultrasonic', vx:88,  vy:250, angle:-90, color:'#4d8fff'},
+  {id:'US5', label:'US5', zone:'Right side',   type:'Ultrasonic', vx:392, vy:250, angle:90,  color:'#4d8fff'},
+  {id:'US6', label:'US6', zone:'Rear',         type:'Ultrasonic', vx:240, vy:420, angle:180, color:'#4d8fff'},
+  {id:'LDR', label:'LiDAR',zone:'Head-level', type:'LiDAR',      vx:240, vy:128, angle:0,   color:'#00e5b0'},
+];
+
+const MOTORS = [
+  {id:'ERM1', label:'ERM1', zone:'Front-left',   vx:162, vy:170},
+  {id:'ERM2', label:'ERM2', zone:'Front-center', vx:240, vy:155},
+  {id:'ERM3', label:'ERM3', zone:'Front-right',  vx:318, vy:170},
+  {id:'ERM4', label:'ERM4', zone:'Left side',    vx:110, vy:280},
+  {id:'ERM5', label:'ERM5', zone:'Right side',   vx:370, vy:280},
+  {id:'ERM6', label:'ERM6', zone:'Rear',         vx:240, vy:390},
+];
+const MCU = {vx:240, vy:295};
+const LIDAR_IDX = 6;
+
+let obstacles = [];
+let activeMotors = {};
+let sensorDist = {};
+let battLevel = 85;
+let lowBattMode = false;
+let animFrame = 0;
+let dragging = false, dragIdx = -1;
+
+/* ------ VEST DRAWING ------ */
+function drawVest() {
+  vc.clearRect(0,0,VW,VH);
+
+  // Vest body
+  vc.beginPath();
+  vc.moveTo(90,24); vc.lineTo(390,24);
+  vc.lineTo(430,100); vc.lineTo(420,500);
+  vc.lineTo(60,500);  vc.lineTo(50,100);
+  vc.closePath();
+  vc.fillStyle = '#12161e';
+  vc.strokeStyle = 'rgba(100,140,255,0.2)';
+  vc.lineWidth = 1.5;
+  vc.fill(); vc.stroke();
+
+  // Collar
+  vc.beginPath();
+  vc.moveTo(90,24); vc.lineTo(155,24); vc.lineTo(240,60); vc.lineTo(325,24); vc.lineTo(390,24);
+  vc.lineTo(400,78); vc.lineTo(240,72); vc.lineTo(80,78);
+  vc.closePath();
+  vc.fillStyle = '#0d1018';
+  vc.fill();
+
+  // Subtle vest texture lines
+  for(let i=0;i<5;i++) {
+    vc.beginPath();
+    vc.moveTo(60+i*80, 110); vc.lineTo(60+i*80-10, 490);
+    vc.strokeStyle = 'rgba(100,140,255,0.04)';
+    vc.lineWidth = 1;
+    vc.stroke();
+  }
+
+  // Wires from components to MCU
+  vc.setLineDash([3,4]);
+  vc.lineWidth = 0.8;
+  [...SENSORS,...MOTORS].forEach(c => {
+    vc.beginPath();
+    vc.moveTo(c.vx, c.vy);
+    vc.lineTo(MCU.vx, MCU.vy);
+    vc.strokeStyle = 'rgba(100,140,255,0.12)';
+    vc.stroke();
+  });
+  vc.setLineDash([]);
+
+  // MCU
+  vc.beginPath();
+  roundRect(vc, MCU.vx-38, MCU.vy-24, 76, 48, 8);
+  vc.fillStyle = '#1e1060';
+  vc.strokeStyle = 'rgba(160,107,255,0.6)';
+  vc.lineWidth = 1.5;
+  vc.fill(); vc.stroke();
+  // MCU pin lines
+  for(let i=0;i<4;i++){
+    vc.beginPath(); vc.moveTo(MCU.vx-38+i*12+6,MCU.vy-24); vc.lineTo(MCU.vx-38+i*12+6,MCU.vy-32);
+    vc.strokeStyle='rgba(160,107,255,0.3)'; vc.lineWidth=1; vc.stroke();
+    vc.beginPath(); vc.moveTo(MCU.vx-38+i*12+6,MCU.vy+24); vc.lineTo(MCU.vx-38+i*12+6,MCU.vy+32);
+    vc.stroke();
+  }
+  vc.fillStyle='#a06bff'; vc.font='500 11px "DM Mono",monospace'; vc.textAlign='center';
+  vc.fillText('ESP32',MCU.vx,MCU.vy-6);
+  vc.fillStyle='rgba(160,107,255,0.5)'; vc.font='9px "DM Mono",monospace';
+  vc.fillText('MCU',MCU.vx,MCU.vy+8);
+
+  // Sensors
+  SENSORS.forEach((s,i) => {
+    const d = sensorDist[s.id];
+    const active = d !== undefined;
+    const glow = active ? 0.8 : 0;
+    if(active) {
+      vc.beginPath();
+      vc.arc(s.vx, s.vy, i===LIDAR_IDX?18:14, 0, Math.PI*2);
+      vc.fillStyle = s.id==='LDR'?'rgba(0,229,176,0.12)':'rgba(77,143,255,0.12)';
+      vc.fill();
+    }
+    vc.beginPath();
+    vc.arc(s.vx, s.vy, i===LIDAR_IDX?10:8, 0, Math.PI*2);
+    vc.fillStyle = active ? s.color : '#1a2030';
+    vc.strokeStyle = active ? s.color : 'rgba(100,140,255,0.3)';
+    vc.lineWidth = active ? 2 : 1;
+    vc.fill(); vc.stroke();
+
+    // Inner dot
+    vc.beginPath();
+    vc.arc(s.vx, s.vy, 3, 0, Math.PI*2);
+    vc.fillStyle = active ? '#fff' : 'rgba(100,140,255,0.2)';
+    vc.fill();
+
+    // Label
+    const offsets = {US1:[-18,-14], US2:[0,-20], US3:[18,-14], US4:[-28,0], US5:[28,0], US6:[0,22], LDR:[22,-4]};
+    const [ox,oy] = offsets[s.id]||[0,-18];
+    vc.fillStyle = active ? s.color : 'rgba(100,140,255,0.4)';
+    vc.font = '500 9px "DM Mono",monospace';
+    vc.textAlign = 'center';
+    vc.fillText(s.id, s.vx+ox, s.vy+oy);
+  });
+
+  // Motors
+  MOTORS.forEach(m => {
+    const on = activeMotors[m.zone] !== undefined;
+    const d = activeMotors[m.zone];
+    const pwm = getPWM(d);
+    const pulse = on ? Math.sin(animFrame*0.22)*0.5+0.5 : 0;
+    const col = pwm>=80?'#ff4a4a':pwm>=40?'#ff9a2a':'#4d8fff';
+
+    if(on) {
+      vc.beginPath();
+      vc.arc(m.vx, m.vy, 18+pulse*6, 0, Math.PI*2);
+      vc.fillStyle = `rgba(${pwm>=80?'255,74,74':pwm>=40?'255,154,42':'77,143,255'},${0.08+pulse*0.08})`;
+      vc.fill();
+    }
+    vc.beginPath();
+    vc.arc(m.vx, m.vy, 11, 0, Math.PI*2);
+    vc.fillStyle = on ? col : '#1a1e2a';
+    vc.strokeStyle = on ? col : 'rgba(100,100,120,0.3)';
+    vc.lineWidth = on ? 2 : 1;
+    vc.fill(); vc.stroke();
+
+    vc.fillStyle = on ? '#fff' : 'rgba(100,100,120,0.5)';
+    vc.font = '500 8px "DM Mono",monospace';
+    vc.textAlign = 'center';
+    vc.fillText(m.id, m.vx, m.vy+3);
+  });
+
+  // Zone labels on vest
+  const zoneLabels = [
+    {text:'Front zone',x:240,y:200,col:'rgba(100,140,255,0.15)'},
+    {text:'Left zone',x:108,y:310,col:'rgba(100,140,255,0.1)'},
+    {text:'Right zone',x:372,y:310,col:'rgba(100,140,255,0.1)'},
+    {text:'Rear zone',x:240,y:460,col:'rgba(100,140,255,0.1)'},
+  ];
+  zoneLabels.forEach(z => {
+    vc.fillStyle = 'rgba(77,143,255,0.18)';
+    vc.font = '9px "DM Mono",monospace';
+    vc.textAlign = 'center';
+    vc.fillText(z.text, z.x, z.y);
+  });
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+/* ------ ENV MAP DRAWING ------ */
+const USER_X=240, USER_Y=430, SCALE=90;
+const CONE_CFG = {
+  'Front-left':   {a:-45,span:44},
+  'Front-center': {a:0,  span:44},
+  'Front-right':  {a:45, span:44},
+  'Left side':    {a:-90,span:54},
+  'Right side':   {a:90, span:54},
+  'Rear':         {a:180,span:64},
+  'Head-level':   {a:0,  span:34},
+};
+
+function drawEnv() {
+  ec.clearRect(0,0,EW,EH);
+  ec.fillStyle = '#08090c';
+  ec.fillRect(0,0,EW,EH);
+
+  // Grid
+  ec.strokeStyle = 'rgba(77,143,255,0.05)';
+  ec.lineWidth = 1;
+  for(let x=0;x<EW;x+=40){ ec.beginPath(); ec.moveTo(x,0); ec.lineTo(x,EH); ec.stroke(); }
+  for(let y=0;y<EH;y+=40){ ec.beginPath(); ec.moveTo(0,y); ec.lineTo(EW,y); ec.stroke(); }
+
+  // Range rings
+  [1,2,3].forEach(r => {
+    ec.beginPath();
+    ec.arc(USER_X, USER_Y, r*SCALE, 0, Math.PI*2);
+    ec.strokeStyle = `rgba(77,143,255,${0.06+r*0.02})`;
+    ec.lineWidth = 0.8;
+    ec.setLineDash([4,6]);
+    ec.stroke();
+    ec.setLineDash([]);
+    ec.fillStyle = 'rgba(77,143,255,0.3)';
+    ec.font = '10px "DM Mono",monospace';
+    ec.textAlign = 'left';
+    ec.fillText(r.toFixed(0)+'m', USER_X+r*SCALE+4, USER_Y-4);
+  });
+
+  // Sensor cones
+  SENSORS.forEach((s,i) => {
+    const cfg = CONE_CFG[s.zone];
+    if(!cfg) return;
+    const d = sensorDist[s.id];
+    const maxR = s.id==='LDR' ? SCALE*3.2 : SCALE*3.0;
+    const detR = d !== undefined ? Math.min(d*SCALE, maxR) : maxR;
+    const active = d !== undefined;
+    const startA = (cfg.a - cfg.span/2 - 90)*Math.PI/180;
+    const endA   = (cfg.a + cfg.span/2 - 90)*Math.PI/180;
+
+    ec.beginPath();
+    ec.moveTo(USER_X, USER_Y);
+    ec.arc(USER_X, USER_Y, detR, startA, endA);
+    ec.closePath();
+    if(active) {
+      ec.fillStyle = s.id==='LDR'
+        ? `rgba(0,229,176,${0.12+0.06*Math.sin(animFrame*0.1)})`
+        : `rgba(77,143,255,${0.12+0.05*Math.sin(animFrame*0.1)})`;
+      ec.strokeStyle = s.id==='LDR'
+        ? 'rgba(0,229,176,0.5)' : 'rgba(77,143,255,0.4)';
+    } else {
+      ec.fillStyle = 'rgba(77,143,255,0.025)';
+      ec.strokeStyle = 'rgba(77,143,255,0.07)';
+    }
+    ec.lineWidth = active ? 1 : 0.5;
+    ec.fill(); ec.stroke();
+  });
+
+  // Obstacles
+  obstacles.forEach((ob,idx) => {
+    const act = ob.active;
+    // Shadow
+    ec.beginPath();
+    ec.arc(ob.x, ob.y, act?22:18, 0, Math.PI*2);
+    ec.fillStyle = act ? 'rgba(255,107,74,0.1)' : 'rgba(100,100,120,0.08)';
+    ec.fill();
+    // Body
+    ec.beginPath();
+    ec.arc(ob.x, ob.y, 15, 0, Math.PI*2);
+    ec.fillStyle = act ? '#ff6b4a' : '#2a2e3a';
+    ec.strokeStyle = act ? '#ffece7' : '#444';
+    ec.lineWidth = act ? 2 : 1;
+    ec.fill(); ec.stroke();
+    ec.fillStyle = act ? '#fff' : '#666';
+    ec.font = '500 8px "DM Mono",monospace';
+    ec.textAlign = 'center';
+    ec.fillText('OBJ'+(obstacles.length>1?idx+1:''), ob.x, ob.y+3);
+  });
+
+  // User marker
+  const pulse2 = 0.5+0.5*Math.sin(animFrame*0.08);
+  ec.beginPath();
+  ec.arc(USER_X, USER_Y, 20+pulse2*4, 0, Math.PI*2);
+  ec.fillStyle = 'rgba(160,107,255,0.06)';
+  ec.fill();
+  ec.beginPath();
+  ec.arc(USER_X, USER_Y, 15, 0, Math.PI*2);
+  ec.fillStyle = '#2d1860';
+  ec.strokeStyle = '#a06bff';
+  ec.lineWidth = 2;
+  ec.fill(); ec.stroke();
+  ec.fillStyle = '#e0d0ff';
+  ec.font = '500 8px "DM Mono",monospace';
+  ec.textAlign = 'center';
+  ec.fillText('USER', USER_X, USER_Y+3);
+
+  // Forward arrow
+  ec.beginPath();
+  ec.moveTo(USER_X, USER_Y-28);
+  ec.lineTo(USER_X-6, USER_Y-18);
+  ec.moveTo(USER_X, USER_Y-28);
+  ec.lineTo(USER_X+6, USER_Y-18);
+  ec.strokeStyle = 'rgba(160,107,255,0.5)';
+  ec.lineWidth = 1.5;
+  ec.stroke();
+  ec.fillStyle = 'rgba(160,107,255,0.5)';
+  ec.font = '9px "DM Mono",monospace';
+  ec.textAlign = 'center';
+  ec.fillText('↑ fwd', USER_X, USER_Y-38);
+}
+
+/* ------ LOGIC ------ */
+function computeSensors() {
+  sensorDist = {};
+  SENSORS.forEach(s => {
+    const cfg = CONE_CFG[s.zone];
+    if(!cfg) return;
+    let minD = Infinity;
+    obstacles.forEach(ob => {
+      const dx=ob.x-USER_X, dy=ob.y-USER_Y;
+      const dist = Math.sqrt(dx*dx+dy*dy)/SCALE;
+      if(dist>3.8) return;
+      let obAngle = Math.atan2(dy,dx)*180/Math.PI+90;
+      let diff = ((obAngle-cfg.a)+540)%360-180;
+      if(Math.abs(diff)<=cfg.span/2 && dist<minD) minD=dist;
+    });
+    if(minD<Infinity) sensorDist[s.id] = +minD.toFixed(2);
+  });
+}
+
+function computeMotors() {
+  activeMotors = {};
+  const ZONE_MAP = {
+    'Front-left':  ['US1'],
+    'Front-center':['US2','LDR'],
+    'Front-right': ['US3'],
+    'Left side':   ['US4'],
+    'Right side':  ['US5'],
+    'Rear':        ['US6'],
+  };
+  Object.entries(ZONE_MAP).forEach(([zone,ids]) => {
+    let minD=Infinity;
+    ids.forEach(id => { if(sensorDist[id]!==undefined && sensorDist[id]<minD) minD=sensorDist[id]; });
+    if(minD<3.2) activeMotors[zone]=minD;
+  });
+}
+
+function getPWM(dist) {
+  if(dist===undefined||dist>=3.2) return 0;
+  if(dist<=0.5) return 95;
+  if(dist<=1.5) return Math.round(40+(1.5-dist)/1.0*55);
+  return Math.round(10+(3.2-dist)/1.7*30);
+}
+
+function nearestObstacle() {
+  let min=Infinity, zone='—';
+  Object.entries(activeMotors).forEach(([z,d])=>{ if(d<min){min=d;zone=z;} });
+  return {dist:min===Infinity?null:min, zone};
+}
+
+function updateUI() {
+  computeSensors();
+  computeMotors();
+
+  obstacles.forEach(ob=>{ ob.active=false; });
+  SENSORS.forEach(s=>{
+    if(sensorDist[s.id]!==undefined){
+      obstacles.forEach(ob=>{
+        const dx=ob.x-USER_X,dy=ob.y-USER_Y;
+        const d=Math.sqrt(dx*dx+dy*dy)/SCALE;
+        if(Math.abs(d-sensorDist[s.id])<0.25) ob.active=true;
+      });
+    }
+  });
+
+  // Sensor table
+  const tbody=document.getElementById('sens-body');
+  tbody.innerHTML='';
+  SENSORS.forEach(s=>{
+    const d=sensorDist[s.id];
+    const tr=document.createElement('tr');
+    let stClass='', stText='Clear';
+    if(d!==undefined){ if(d<=0.5){stClass='danger';stText='DANGER';} else if(d<=1.5){stClass='warn';stText='CAUTION';} else {stClass='ok';stText='DETECT';} }
+    const dText=d!==undefined?d.toFixed(2)+' m':'—';
+    const dClass=d!==undefined?(d<=0.5?'danger':d<=1.5?'warn':'active'):'';
+    tr.innerHTML=`<td style="color:#4d8fff">${s.id}</td><td>${s.zone}</td><td style="color:#00e5b0">${s.type}</td><td class="${dClass}">${dText}</td><td class="${stClass}">${stText}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Pips
+  const pips=document.getElementById('pips');
+  pips.innerHTML='';
+  MOTORS.forEach(m=>{
+    const on=!!activeMotors[m.zone];
+    const d=activeMotors[m.zone];
+    const pwm=getPWM(d);
+    const p=document.createElement('div');
+    p.className='pip'+(on?pwm>=80?' on':pwm>=40?' on med':' on low':'');
+    p.title=m.id+' — '+m.zone+(on?' ['+pwm+'% PWM]':' [idle]');
+    p.textContent=m.id.replace('ERM','M');
+    pips.appendChild(p);
+  });
+
+  const {dist,zone}=nearestObstacle();
+  const maxPWM=dist?getPWM(dist):0;
+
+  document.getElementById('pwm-bar').style.width=maxPWM+'%';
+  document.getElementById('pwm-bar').style.background=maxPWM>=80?'#ff4a4a':maxPWM>=40?'#ff9a2a':'#4d8fff';
+  document.getElementById('pwm-lbl').textContent=maxPWM+'%';
+  document.getElementById('dist-lbl').textContent=dist?dist.toFixed(2)+' m':'— m';
+  document.getElementById('nearest-val').textContent=dist?dist.toFixed(2)+' m':'—';
+  document.getElementById('dir-val').textContent=dist?zone:'—';
+
+  const alertEl=document.getElementById('alert-val');
+  const cd=document.getElementById('card-dist');
+  const cdir=document.getElementById('card-dir');
+  const ca=document.getElementById('card-alert');
+
+  if(lowBattMode){
+    alertEl.textContent='LOW BATT'; alertEl.style.color='#ff4a4a';
+    ca.classList.add('active');
+  } else if(maxPWM>=80){
+    alertEl.textContent='DANGER'; alertEl.style.color='#ff4a4a';
+    ca.classList.add('active'); cd.classList.add('active'); cdir.classList.add('active');
+  } else if(maxPWM>=40){
+    alertEl.textContent='CAUTION'; alertEl.style.color='#ff9a2a';
+    ca.classList.add('active'); cd.classList.remove('active'); cdir.classList.remove('active');
+  } else if(maxPWM>0){
+    alertEl.textContent='AWARE'; alertEl.style.color='#4d8fff';
+    ca.classList.remove('active'); cd.classList.remove('active'); cdir.classList.remove('active');
+  } else {
+    alertEl.textContent='CLEAR'; alertEl.style.color='#00c87a';
+    ca.classList.remove('active'); cd.classList.remove('active'); cdir.classList.remove('active');
+  }
+
+  const ib=document.getElementById('intensity-badge');
+  if(lowBattMode){
+    ib.textContent='LOW BATTERY — pulse alert';
+    ib.style.background='rgba(255,74,74,0.15)'; ib.style.borderColor='rgba(255,74,74,0.4)'; ib.style.color='#ff4a4a';
+  } else if(maxPWM>=80){
+    ib.textContent='HIGH — danger zone ('+maxPWM+'% PWM)';
+    ib.style.background='rgba(255,74,74,0.15)'; ib.style.borderColor='rgba(255,74,74,0.4)'; ib.style.color='#ff4a4a';
+  } else if(maxPWM>=40){
+    ib.textContent='MEDIUM — caution ('+maxPWM+'% PWM)';
+    ib.style.background='rgba(255,154,42,0.15)'; ib.style.borderColor='rgba(255,154,42,0.4)'; ib.style.color='#ff9a2a';
+  } else if(maxPWM>0){
+    ib.textContent='LOW — awareness ('+maxPWM+'% PWM)';
+    ib.style.background='rgba(77,143,255,0.12)'; ib.style.borderColor='rgba(77,143,255,0.3)'; ib.style.color='#4d8fff';
+  } else {
+    ib.textContent='— none —';
+    ib.style.background='rgba(100,140,255,0.05)'; ib.style.borderColor='rgba(100,140,255,0.15)'; ib.style.color='#4a5878';
+  }
+
+  const envStatus=document.getElementById('env-status');
+  envStatus.textContent=obstacles.length?obstacles.length+' obstacle'+(obstacles.length>1?'s':'')+' detected':'Scanning…';
+
+  // Guidance
+  const g=document.getElementById('guidance-text');
+  if(lowBattMode){
+    g.textContent='LOW BATTERY ALERT: The vest triggers a constant rhythmic vibration pattern across all ERM motors, alerting the user to seek a power source immediately. This hands-free, audio-free alert is critical in environments where sound-based alarms would be inappropriate or ineffective for a visually impaired individual.';
+  } else if(!dist){
+    g.textContent='All sensor zones clear. The user may navigate freely. All 6 ultrasonic sensors (US1–US6) and the LiDAR module are actively scanning 360° coverage at up to 3 metres. No vibration feedback is sent — silence in the vest means a safe, open path. Place an obstacle on the map or run a scenario to see the haptic feedback in action.';
+  } else if(dist<=0.5){
+    g.textContent=`DANGER — Obstacle only ${dist.toFixed(2)} m away in the ${zone} zone! The ERM motor(s) in that zone vibrate at MAXIMUM intensity (${maxPWM}% PWM duty cycle). The user receives a powerful, unmistakable alert to stop immediately and move away. This is critical for mid-air and overhead hazards — like open cupboard doors or low beams — that a white cane completely misses.`;
+  } else if(dist<=1.5){
+    g.textContent=`CAUTION — Obstacle at ${dist.toFixed(2)} m in the ${zone} zone. Medium vibration (${maxPWM}% PWM) prompts the user to gently adjust direction. This is most useful in corridors, narrow doorways, and around furniture. The directional nature of the vibration — only the motor facing the obstacle fires — gives the user an instant spatial cue about which way to turn without any need for sight or sound.`;
+  } else {
+    g.textContent=`AWARENESS — Object detected early at ${dist.toFixed(2)} m in the ${zone} zone. A light vibration (${maxPWM}% PWM) gives the user advance warning to begin planning a path deviation. Early detection like this, especially via the LiDAR for head-level objects, gives the user far more reaction time than a traditional white cane, improving safety and confidence in unfamiliar spaces.`;
+  }
+}
+
+/* ------ INTERACTION ------ */
+function envCoords(e) {
+  const r=envCanvas.getBoundingClientRect();
+  return {
+    x:(e.clientX-r.left)*(EW/r.width),
+    y:(e.clientY-r.top)*(EH/r.height)
+  };
+}
+
+envCanvas.addEventListener('mousedown', e=>{
+  const {x,y}=envCoords(e);
+  for(let i=0;i<obstacles.length;i++){
+    const dx=obstacles[i].x-x,dy=obstacles[i].y-y;
+    if(Math.sqrt(dx*dx+dy*dy)<22){ dragging=true; dragIdx=i; return; }
+  }
+  if(e.shiftKey){ obstacles.push({x,y,active:false}); }
+  else { obstacles=[{x,y,active:false}]; }
+  addLog('Obstacle placed at ('+Math.round(x)+','+Math.round(y)+')','warn');
+  updateUI();
+});
+
+envCanvas.addEventListener('mousemove', e=>{
+  if(!dragging||dragIdx<0) return;
+  const {x,y}=envCoords(e);
+  obstacles[dragIdx].x=x; obstacles[dragIdx].y=y;
+  updateUI();
+});
+
+envCanvas.addEventListener('mouseup',()=>{ dragging=false; dragIdx=-1; });
+
+// Touch support
+envCanvas.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  const t=e.touches[0];
+  const r=envCanvas.getBoundingClientRect();
+  const x=(t.clientX-r.left)*(EW/r.width);
+  const y=(t.clientY-r.top)*(EH/r.height);
+  for(let i=0;i<obstacles.length;i++){
+    const dx=obstacles[i].x-x,dy=obstacles[i].y-y;
+    if(Math.sqrt(dx*dx+dy*dy)<24){ dragging=true; dragIdx=i; return; }
+  }
+  obstacles=[{x,y,active:false}];
+  updateUI();
+},{passive:false});
+
+envCanvas.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  if(!dragging||dragIdx<0) return;
+  const t=e.touches[0];
+  const r=envCanvas.getBoundingClientRect();
+  obstacles[dragIdx].x=(t.clientX-r.left)*(EW/r.width);
+  obstacles[dragIdx].y=(t.clientY-r.top)*(EH/r.height);
+  updateUI();
+},{passive:false});
+
+envCanvas.addEventListener('touchend',()=>{ dragging=false; dragIdx=-1; });
+
+document.getElementById('btn-clear').addEventListener('click',()=>{
+  obstacles=[]; activeMotors={}; sensorDist={}; lowBattMode=false;
+  battLevel=85;
+  document.getElementById('batt-bar').style.width='85%';
+  document.getElementById('batt-bar').style.background='#00c87a';
+  document.getElementById('batt-lbl').textContent='85%';
+  addLog('Environment cleared — all sensors nominal','ok');
+  updateUI();
+});
+
+document.getElementById('btn-batt').addEventListener('click',()=>{
+  lowBattMode=!lowBattMode;
+  battLevel=lowBattMode?8:85;
+  document.getElementById('batt-bar').style.width=battLevel+'%';
+  document.getElementById('batt-bar').style.background=lowBattMode?'#ff4a4a':'#00c87a';
+  document.getElementById('batt-lbl').textContent=battLevel+'%';
+  addLog(lowBattMode?'LOW BATTERY: constant-pulse alert activated (8%)':'Battery restored to 85%', lowBattMode?'alert':'ok');
+  updateUI();
+});
+
+const SCENARIOS = {
+  corridor:       [{x:130,y:240},{x:350,y:240}],
+  approach:       [{x:240,y:250}],
+  approach_close: [{x:240,y:335}],
+  leftwall:       [{x:80,y:340},{x:70,y:295},{x:80,y:250}],
+  rightwall:      [{x:400,y:340},{x:410,y:295},{x:400,y:250}],
+  multiobj:       [{x:240,y:250},{x:130,y:320},{x:350,y:310}],
+  overhead:       [{x:240,y:260}],
+};
+
+const SCENARIO_LOG = {
+  corridor:'Scenario: narrow corridor — left+right side sensors active, guiding user to center.',
+  approach:'Scenario: head-on approach — front-center sensors + LiDAR active.',
+  approach_close:'Scenario: CLOSE approach — front-center at danger range, max PWM.',
+  leftwall:'Scenario: left wall — US4 left-side sensor active, guiding user right.',
+  rightwall:'Scenario: right wall — US5 right-side sensor active, guiding user left.',
+  multiobj:'Scenario: multiple objects — complex haptic map across multiple zones.',
+  overhead:'Scenario: overhead hazard — LiDAR only (US sensors angled below it).',
+};
+
+document.getElementById('btn-run').addEventListener('click',()=>{
+  const sc=document.getElementById('scenario').value;
+  if(sc==='none'){ addLog('Select a scenario from the dropdown','info'); return; }
+  lowBattMode=false;
+  obstacles=(SCENARIOS[sc]||[]).map(o=>({...o,active:false}));
+  addLog(SCENARIO_LOG[sc]||'Scenario loaded','warn');
+  updateUI();
+});
+
+/* ------ LOG ------ */
+function addLog(msg,type=''){
+  const box=document.getElementById('log-box');
+  const ts=new Date().toLocaleTimeString('en-GB',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const d=document.createElement('div');
+  d.className='log-line '+(type||'');
+  d.innerHTML=`<span class="ts">[${ts}]</span><span class="msg"> ${msg}</span>`;
+  box.prepend(d);
+  while(box.children.length>40) box.removeChild(box.lastChild);
+}
+
+/* ------ ANIMATION LOOP ------ */
+function loop(){
+  animFrame++;
+  if(lowBattMode && animFrame%25===0){
+    const allZones=MOTORS.map(m=>m.zone);
+    allZones.forEach(z=>{ activeMotors[z]=animFrame%50<25?0.4:undefined; });
+  }
+  drawVest();
+  drawEnv();
+  requestAnimationFrame(loop);
+}
+
+// Boot logs
+addLog('System boot — ESP32 v1.0 initializing','ok');
+setTimeout(()=>addLog('GPIO configured — US sensors ×6','ok'),400);
+setTimeout(()=>addLog('LiDAR module initialized (UART)','ok'),700);
+setTimeout(()=>addLog('ERM motor driver ICs ready ×2','ok'),1000);
+setTimeout(()=>addLog('Self-test: all sensors PASS','ok'),1300);
+setTimeout(()=>addLog('Battery: 85% — nominal','ok'),1600);
+setTimeout(()=>addLog('Continuous scan loop started — 360° coverage active','info'),1900);
+
+updateUI();
+loop();
+</script>
+</body>
+</html>
